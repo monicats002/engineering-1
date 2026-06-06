@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seen — Engineering · Live Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #0F4C53;
+  --teal-deep: #082F34;
+  --teal-light: rgba(15, 76, 83, 0.08);
+  --amber: #FBBF24;
+  --amber-deep: #BA7517;
+  --amber-text: #854F0B;
+  --amber-bg: #FEF3C7;
+  --amber-soft: #FEF8E7;
+  --bg-warm: #FAFAF7;
+  --bg-warmer: #F5F3EC;
+  --text-primary: #0A0908;
+  --text-secondary: #5F5C53;
+  --text-tertiary: #7A7768;
+  --border-soft: #E8E6DD;
+  --border-softer: #F1EFE8;
+  --green: #16A34A;
+  --green-bg: #DCFCE7;
+  --green-text: #15803D;
+  --red: #DC2626;
+  --red-bg: #FEF3F2;
+  --red-text: #991B1B;
+  --red-solid-bg: #FCE7E7;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  width: 1200px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: var(--bg-warm);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.app { display: grid; grid-template-columns: 208px 1fr; min-height: 760px; }
+
+/* LEFT NAV */
+.nav {
+  background: #FFFFFF;
+  border-right: 1px solid var(--border-soft);
+  display: flex; flex-direction: column;
+  padding: 20px 14px;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 0 4px; }
+.nav-brand-name { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.nav-brand-role { font-size: 8.5px; color: var(--text-tertiary); letter-spacing: 0.6px; text-transform: uppercase; margin-top: 1px; font-weight: 700; }
+
+.nav-section-label {
+  font-size: 8.5px; color: var(--text-tertiary);
+  letter-spacing: 0.6px; text-transform: uppercase;
+  font-weight: 700; margin-bottom: 8px; padding: 0 8px;
+}
+.nav-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 9px 7px 12px;
+  border-radius: 8px;
+  font-size: 11.5px; font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.nav-item:hover { background: var(--bg-warmer); color: var(--text-primary); }
+.nav-item.active {
+  background: rgba(15, 76, 83, 0.08);
+  color: var(--teal);
+  font-weight: 700;
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 3px; top: 8px; bottom: 8px;
+  width: 2.5px;
+  background: var(--teal);
+  border-radius: 2px;
+}
+.nav-item .nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  min-width: 16px;
+  text-align: center;
+}
+
+.coach-states { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; }
+.cs-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cs-row.active { background: var(--bg-warmer); }
+.cs-row-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.cs-row-dot.svc { background: var(--green); }
+.cs-row-dot.depot { background: var(--teal); }
+.cs-row-dot.maint { background: var(--amber-deep); }
+.cs-row-label { font-size: 11px; font-weight: 700; flex: 1; }
+.cs-row-count { font-size: 9.5px; font-weight: 800; color: var(--text-secondary); }
+
+.nav-user {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-user-avatar {
+  width: 30px; height: 30px;
+  background: var(--teal); color: #FFFFFF;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 10.5px;
+  position: relative;
+}
+.nav-user-avatar::after {
+  content: ''; position: absolute; bottom: -1px; right: -1px;
+  width: 9px; height: 9px;
+  background: var(--green);
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+}
+.nav-user-name { font-size: 11px; font-weight: 800; }
+.nav-user-role { font-size: 9px; color: var(--text-tertiary); margin-top: 1px; }
+
+/* MAIN */
+.main { padding: 0; }
+
+.main-header {
+  padding: 22px 28px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-warm);
+}
+
+.greeting-eyebrow {
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.greeting-title {
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+.greeting-sub {
+  font-size: 11px; color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  padding: 7px 11px;
+  width: 220px;
+}
+.search-box-input { font-size: 11px; color: var(--text-tertiary); }
+.new-btn {
+  background: var(--text-primary);
+  color: #FFFFFF;
+  border: 0;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 11.5px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.22s ease;
+}
+.new-btn:hover {
+  background: #1F1D1B;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(10, 9, 8, 0.20);
+}
+.new-btn:active { transform: scale(0.98); }
+
+.section-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-h { display: flex; align-items: center; gap: 9px; }
+.section-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.2px; }
+.section-sub { font-size: 10.5px; color: var(--text-secondary); }
+.section-action { font-size: 10.5px; color: var(--text-secondary); font-weight: 600; cursor: pointer; }
+
+/* Live refresh indicator */
+.live-indicator {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 700;
+  color: var(--green-text);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: live-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+}
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); opacity: 1; }
+  50% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0); opacity: 0.8; }
+}
+
+.q-just-updated {
+  font-size: 8.5px;
+  color: var(--green-text);
+  font-weight: 700;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.q-just-updated::before {
+  content: '';
+  width: 5px; height: 5px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: live-pulse 2s ease-in-out infinite;
+}
+
+/* TOP GRID: WATER SENSORS + COACH HEATMAP */
+.top-grid {
+  padding: 0 28px 28px;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 18px;
+}
+
+.water-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  border-left: 4px solid var(--red);
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.06), 0 1px 2px rgba(10, 9, 8, 0.04);
+}
+.water-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.water-title { font-size: 12px; font-weight: 800; letter-spacing: -0.1px; }
+.water-sub { font-size: 9.5px; color: var(--text-tertiary); font-weight: 600; margin-top: 1px; }
+.water-status-pill {
+  background: var(--red-bg);
+  color: var(--red-text);
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+}
+
+.sensor-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sensor-stat {
+  background: var(--bg-warmer);
+  border-radius: 8px;
+  padding: 10px 11px;
+}
+.sensor-stat-label {
+  font-size: 8.5px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.sensor-stat-val {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1;
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.sensor-stat-val.danger { color: var(--red); }
+.sensor-stat-val .denom { font-size: 11px; color: var(--text-tertiary); font-weight: 700; }
+.sensor-stat-sub {
+  font-size: 9px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.water-trains-label {
+  font-size: 8.5px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.water-trains { display: flex; flex-direction: column; gap: 5px; }
+.water-train-row {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 11px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+}
+.wtr-train { font-size: 10.5px; font-weight: 800; min-width: 45px; }
+.wtr-coach { font-size: 9px; color: var(--text-tertiary); font-weight: 700; min-width: 26px; }
+.wtr-bar-wrap {
+  flex: 1;
+  height: 5px;
+  background: var(--bg-warmer);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.wtr-bar { height: 100%; border-radius: 999px; }
+.wtr-bar.crit { background: var(--red); }
+.wtr-bar.warn { background: var(--amber-deep); }
+.wtr-bar.ok { background: var(--green); }
+.wtr-pct { font-size: 10px; font-weight: 800; min-width: 30px; text-align: right; }
+.wtr-pct.crit { color: var(--red-text); }
+.wtr-pct.warn { color: var(--amber-text); }
+.wtr-pct.ok { color: var(--green-text); }
+
+/* COACH HEATMAP */
+.heatmap-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.heatmap-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.heatmap-title { font-size: 12px; font-weight: 800; letter-spacing: -0.1px; }
+.heatmap-sub { font-size: 9.5px; color: var(--text-tertiary); font-weight: 600; margin-top: 1px; }
+.heatmap-train-pill {
+  background: var(--bg-warmer);
+  font-size: 9px; font-weight: 700;
+  color: var(--text-secondary);
+  padding: 3px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+}
+
+.heatmap-stage { position: relative; padding: 8px 0 12px; }
+.heatmap-rail {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 16px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, transparent 0 7px, var(--border-soft) 7px 8px);
+  z-index: 0;
+}
+.heatmap-coaches { position: relative; z-index: 2; display: flex; align-items: center; gap: 3px; }
+.hm-coach {
+  flex: 1; height: 56px;
+  border-radius: 5px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-soft);
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1px;
+}
+.hm-coach.eng { 
+  background: var(--bg-warmer); 
+  color: var(--text-tertiary); 
+  border-color: var(--border-soft);
+}
+.hm-coach.eng .hm-coach-label { color: var(--text-tertiary); }
+.hm-coach.lvl-0 { background: #FFFFFF; }
+.hm-coach.lvl-1 { background: #FFFBED; border-color: #FAEBC8; }
+.hm-coach.lvl-2 { background: var(--amber-soft); border-color: var(--amber); }
+.hm-coach.lvl-3 { background: #FED7AA; border-color: var(--amber-deep); }
+.hm-coach.lvl-4 { background: var(--red-solid-bg); border-color: var(--red); }
+.hm-coach-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.1px; }
+.hm-coach-count { font-size: 8px; font-weight: 700; opacity: 0.6; }
+.hm-coach.lvl-4 .hm-coach-count, .hm-coach.lvl-3 .hm-coach-count { opacity: 0.8; color: inherit; }
+.hm-coach-flag {
+  position: absolute; top: -5px; right: -5px;
+  width: 12px; height: 12px;
+  background: var(--red); color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 7px; font-weight: 800;
+}
+
+.heatmap-legend {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--border-softer);
+}
+.legend-label { font-size: 8.5px; color: var(--text-tertiary); font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; }
+.legend-scale { display: flex; align-items: center; gap: 6px; flex: 1; }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--border-soft); }
+.legend-swatch.s0 { background: #FFFFFF; }
+.legend-swatch.s1 { background: #FFFBED; border-color: #FAEBC8; }
+.legend-swatch.s2 { background: var(--amber-soft); border-color: var(--amber); }
+.legend-swatch.s3 { background: #FED7AA; border-color: var(--amber-deep); }
+.legend-swatch.s4 { background: var(--red-solid-bg); border-color: var(--red); }
+.legend-text { font-size: 8.5px; color: var(--text-secondary); font-weight: 600; }
+
+/* WORK ORDER TABLE */
+.queue-section { padding: 0 28px 28px; }
+.q-filters { display: flex; gap: 4px; }
+.q-filter {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 10px; font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.q-filter:hover { background: var(--bg-warmer); color: var(--text-primary); border-color: var(--text-tertiary); }
+.q-filter.active { background: var(--text-primary); color: #FFFFFF; border-color: var(--text-primary); }
+.q-filter.active:hover { background: #1F1D1B; border-color: #1F1D1B; }
+
+.q-table {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.q-head-row, .q-body-row {
+  display: grid;
+  grid-template-columns: 70px 2.2fr 1.2fr 1.2fr 100px 100px;
+  padding: 14px 18px;
+  align-items: center;
+}
+.q-head-row {
+  background: var(--bg-warm);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 8.5px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.q-body-row {
+  border-bottom: 1px solid var(--border-softer);
+  font-size: 11px;
+}
+.q-body-row:last-child { border-bottom: 0; }
+
+.q-status { display: flex; align-items: center; gap: 5px; }
+.q-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.q-status-dot.crit { background: var(--red); animation: pulse 1.5s ease-in-out infinite; }
+.q-status-dot.warn { background: var(--amber-deep); }
+.q-status-dot.ok { background: var(--green); }
+.q-status-dot.depot { background: var(--teal); }
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+.q-status-time { font-size: 9px; font-weight: 800; letter-spacing: 0.2px; }
+.q-status-time.crit { color: var(--red-text); }
+.q-status-time.warn { color: var(--amber-text); }
+.q-status-time.ok { color: var(--green-text); }
+.q-status-time.depot { color: var(--teal); }
+
+.q-work-title { font-size: 11px; font-weight: 700; line-height: 1.3; }
+.q-work-meta {
+  font-size: 9px;
+  color: var(--text-secondary);
+  margin-top: 1px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.q-tag-row { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
+.q-mini-tag {
+  font-size: 8px; font-weight: 700;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.1px;
+}
+.q-mini-tag.parts { background: var(--amber-bg); color: var(--amber-text); }
+.q-mini-tag.depot { background: var(--teal-light); color: var(--teal); }
+.q-mini-tag.divisional { background: var(--red-bg); color: var(--red-text); }
+
+.q-loc-name { font-size: 10.5px; color: var(--text-primary); font-weight: 700; }
+.q-loc-sub { font-size: 9px; color: var(--text-secondary); margin-top: 1px; }
+
+.q-assigned { display: flex; align-items: center; gap: 7px; }
+.q-assigned-avatar {
+  width: 22px; height: 22px;
+  background: var(--teal); color: #FFFFFF;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 800;
+  flex-shrink: 0;
+}
+.q-assigned-name { font-size: 10px; font-weight: 700; }
+.q-assigned-role { font-size: 8.5px; color: var(--text-tertiary); margin-top: 1px; }
+.q-assigned-pending { font-size: 9px; color: var(--text-tertiary); font-style: italic; }
+
+.q-eta-pill {
+  font-size: 9px; font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.q-eta-pill.danger { background: var(--red-bg); color: var(--red-text); }
+.q-eta-pill.warn { background: var(--amber-soft); color: var(--amber-text); }
+.q-eta-pill.ok { background: var(--green-bg); color: var(--green-text); }
+.q-eta-pill.depot { background: var(--teal-light); color: var(--teal); }
+
+.q-btn {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 10px; font-weight: 700;
+  cursor: pointer;
+  border: 0;
+  font-family: inherit;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease;
+}
+.q-btn:active { transform: scale(0.96); }
+.q-btn.primary { background: var(--text-primary); color: #FFFFFF; }
+.q-btn.primary:hover { background: #1F1D1B; box-shadow: 0 4px 10px rgba(10, 9, 8, 0.20); transform: translateY(-1px); }
+.q-btn.secondary { background: transparent; border: 1px solid var(--border-soft); color: var(--text-primary); }
+.q-btn.secondary:hover { background: var(--bg-warmer); border-color: var(--text-tertiary); transform: translateY(-1px); }
+.q-btn.divisional { background: var(--red); color: #FFFFFF; }
+.q-btn.divisional:hover { background: #B91C1C; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.22); transform: translateY(-1px); }
+
+/* BOTTOM GRID */
+.bottom-grid {
+  padding: 0 28px 24px;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 14px;
+}
+
+.donut-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+}
+.donut-head { margin-bottom: 16px; }
+.donut-title { font-size: 12px; font-weight: 800; letter-spacing: -0.1px; }
+.donut-sub { font-size: 9.5px; color: var(--text-tertiary); margin-top: 2px; font-weight: 600; }
+
+.donut-body { display: flex; align-items: center; gap: 14px; }
+.donut-wrap { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+.donut-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.donut-center-num {
+  font-size: 22px; font-weight: 800;
+  line-height: 1; letter-spacing: -0.5px;
+}
+.donut-center-label {
+  font-size: 8px; color: var(--text-tertiary);
+  letter-spacing: 0.3px; text-transform: uppercase;
+  font-weight: 700; margin-top: 2px;
+}
+
+.donut-legend { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.dl-row { display: flex; align-items: center; gap: 7px; font-size: 10px; }
+.dl-swatch { width: 8px; height: 8px; border-radius: 2px; }
+.dl-label { flex: 1; font-weight: 600; color: var(--text-secondary); }
+.dl-val { font-weight: 800; color: var(--text-primary); }
+
+.kpi-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kpi-tile {
+  background: #FFFFFF;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 16px;
+}
+.kpi-tile-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.kpi-tile-label {
+  font-size: 9px; color: var(--text-tertiary);
+  letter-spacing: 0.4px; text-transform: uppercase;
+  font-weight: 700;
+}
+.kpi-tile-icon {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+.kpi-tile-icon.teal { background: var(--teal-light); color: var(--teal); }
+.kpi-tile-icon.amber { background: var(--amber-bg); color: var(--amber-deep); }
+.kpi-tile-icon.red { background: var(--red-bg); color: var(--red); }
+
+.kpi-tile-val {
+  font-size: 22px; font-weight: 800;
+  letter-spacing: -0.5px; line-height: 1;
+  display: flex; align-items: baseline; gap: 5px;
+}
+.kpi-tile-val .unit { font-size: 12px; color: var(--text-secondary); font-weight: 700; }
+.kpi-tile-delta { font-size: 10px; font-weight: 700; margin-top: 5px; }
+.kpi-tile-delta.good { color: var(--green-text); }
+.kpi-tile-delta.warn { color: var(--amber-text); }
+.kpi-tile-delta.bad { color: var(--red-text); }
+.kpi-tile-delta.neutral { color: var(--text-secondary); }
+
+.kpi-tile-bar {
+  height: 4px;
+  background: var(--border-softer);
+  border-radius: 999px;
+  margin-top: 9px;
+  overflow: hidden;
+}
+.kpi-tile-fill { height: 100%; border-radius: 999px; }
+.kpi-tile-fill.teal { background: var(--teal); }
+.kpi-tile-fill.amber { background: var(--amber-deep); }
+.kpi-tile-fill.red { background: var(--red); }
+.kpi-tile-foot { font-size: 8.5px; color: var(--text-tertiary); margin-top: 4px; font-weight: 600; }
+
+
+/* ============ DEVICE FRAME ============ */
+.frame-outer {
+  width: 1200px;
+  background: #0A0908;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 16px 50px rgba(10, 9, 8, 0.20), 0 4px 16px rgba(10, 9, 8, 0.08);
+  box-sizing: border-box;
+}
+.frame-stage {
+  width: 1140px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-warm);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04);
+}
+
+</style>
+</head>
+<body>
+
+<div class="frame-outer">
+  <div class="frame-stage">
+
+
+<div class="app">
+
+  <aside class="nav">
+    <div class="nav-brand">
+      <div>
+        <div class="nav-brand-name">SEEN</div>
+        <div class="nav-brand-role">Engineering</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Workspace</div>
+    <div class="nav-list">
+      <div class="nav-item active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8" fill="currentColor"/>
+          <rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M14 7L20 7M14 7V4M14 7V10M4 17L10 17M10 17V14M10 17V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="17" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span>Work orders</span>
+        <span class="nav-badge">18</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12C3 7 7 3 12 3C15 3 17.5 4.5 19 6.5M21 12C21 17 17 21 12 21C9 21 6.5 19.5 5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M19 3V7H15M5 21V17H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Recurrence</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M3 8H21" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8 12H10M14 12H16M8 16H10M14 16H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>Schedule</span>
+      </div>
+      <div class="nav-item">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12L9 16L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span>Parts inventory</span>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Coach states</div>
+    <div class="coach-states">
+      <div class="cs-row active">
+        <div class="cs-row-dot svc"></div>
+        <div class="cs-row-label">In service</div>
+        <div class="cs-row-count">22</div>
+      </div>
+      <div class="cs-row">
+        <div class="cs-row-dot depot"></div>
+        <div class="cs-row-label">At depot</div>
+        <div class="cs-row-count">7</div>
+      </div>
+      <div class="cs-row">
+        <div class="cs-row-dot maint"></div>
+        <div class="cs-row-label">Under maintenance</div>
+        <div class="cs-row-count">4</div>
+      </div>
+    </div>
+
+    <div class="nav-user">
+      <div class="nav-user-avatar">DM</div>
+      <div>
+        <div class="nav-user-name">Deepak M.</div>
+        <div class="nav-user-role">Eng · IOH Depot</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="main-header">
+      <div>
+        <div class="greeting-eyebrow">Wednesday · 13 May · 2:47 PM</div>
+        <div class="greeting-title">Good afternoon, Deepak.</div>
+        <div class="greeting-sub">18 active work orders · 1 divisional escalation · 3 awaiting parts</div>
+      </div>
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 21L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="search-box-input">Search…</span>
+        </div>
+        <button class="new-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          New order
+        </button>
+      </div>
+    </div>
+
+    <!-- TOP GRID: WATER SENSORS + COACH HEATMAP -->
+    <div class="top-grid">
+
+      <div class="water-card">
+        <div class="water-head">
+          <div>
+            <div class="water-title">Water sensor health</div>
+            <div class="water-sub">IoT pilot · live tank levels</div>
+          </div>
+          <div class="water-status-pill">Degraded</div>
+        </div>
+
+        <div class="sensor-summary">
+          <div class="sensor-stat">
+            <div class="sensor-stat-label">Sensors online</div>
+            <div class="sensor-stat-val danger">3<span class="denom">/60</span></div>
+            <div class="sensor-stat-sub">57 offline</div>
+          </div>
+          <div class="sensor-stat">
+            <div class="sensor-stat-label">Trains visible</div>
+            <div class="sensor-stat-val">2<span class="denom">/12</span></div>
+            <div class="sensor-stat-sub">Today's fleet</div>
+          </div>
+        </div>
+
+        <div class="water-trains-label">Live trains · current tank level</div>
+        <div class="water-trains">
+          <div class="water-train-row">
+            <div class="wtr-train">17015</div>
+            <div class="wtr-coach">S6</div>
+            <div class="wtr-bar-wrap"><div class="wtr-bar crit" style="width: 30%;"></div></div>
+            <div class="wtr-pct crit">30%</div>
+          </div>
+          <div class="water-train-row">
+            <div class="wtr-train">17015</div>
+            <div class="wtr-coach">B2</div>
+            <div class="wtr-bar-wrap"><div class="wtr-bar warn" style="width: 50%;"></div></div>
+            <div class="wtr-pct warn">50%</div>
+          </div>
+          <div class="water-train-row">
+            <div class="wtr-train">12723</div>
+            <div class="wtr-coach">S4</div>
+            <div class="wtr-bar-wrap"><div class="wtr-bar ok" style="width: 78%;"></div></div>
+            <div class="wtr-pct ok">78%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="heatmap-card">
+        <div class="heatmap-head">
+          <div>
+            <div class="heatmap-title">Coach hotspots · last 14 days</div>
+            <div class="heatmap-sub">Engineering work order density</div>
+          </div>
+          <div class="heatmap-train-pill">12723 · 11 coaches</div>
+        </div>
+
+        <div class="heatmap-stage">
+          <div class="heatmap-rail"></div>
+          <div class="heatmap-coaches">
+            <div class="hm-coach eng"><div class="hm-coach-label">ENG</div></div>
+            <div class="hm-coach lvl-1"><div class="hm-coach-label">A1</div><div class="hm-coach-count">1</div></div>
+            <div class="hm-coach lvl-2"><div class="hm-coach-label">S1</div><div class="hm-coach-count">2</div></div>
+            <div class="hm-coach lvl-4"><div class="hm-coach-label">S2</div><div class="hm-coach-count">6</div><div class="hm-coach-flag">!</div></div>
+            <div class="hm-coach lvl-1"><div class="hm-coach-label">S3</div><div class="hm-coach-count">1</div></div>
+            <div class="hm-coach lvl-3"><div class="hm-coach-label">S4</div><div class="hm-coach-count">4</div></div>
+            <div class="hm-coach lvl-2"><div class="hm-coach-label">S5</div><div class="hm-coach-count">2</div></div>
+            <div class="hm-coach lvl-0"><div class="hm-coach-label">S6</div><div class="hm-coach-count">0</div></div>
+            <div class="hm-coach lvl-1"><div class="hm-coach-label">S7</div><div class="hm-coach-count">1</div></div>
+            <div class="hm-coach lvl-2"><div class="hm-coach-label">PT</div><div class="hm-coach-count">2</div></div>
+            <div class="hm-coach lvl-0"><div class="hm-coach-label">SLR</div><div class="hm-coach-count">0</div></div>
+          </div>
+        </div>
+
+        <div class="heatmap-legend">
+          <span class="legend-label">Orders</span>
+          <div class="legend-scale">
+            <div class="legend-item"><div class="legend-swatch s0"></div><span class="legend-text">0</span></div>
+            <div class="legend-item"><div class="legend-swatch s1"></div><span class="legend-text">1</span></div>
+            <div class="legend-item"><div class="legend-swatch s2"></div><span class="legend-text">2</span></div>
+            <div class="legend-item"><div class="legend-swatch s3"></div><span class="legend-text">3-4</span></div>
+            <div class="legend-item"><div class="legend-swatch s4"></div><span class="legend-text">5+ · critical</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- WORK ORDER QUEUE -->
+    <div class="queue-section">
+      <div class="section-row">
+        <div class="section-h">
+          <div class="section-title">Active work orders</div>
+          <div class="section-sub">· 18 open · 3 awaiting parts</div>
+          <div class="live-indicator">
+            <div class="live-dot"></div>
+            <span>Auto-refresh 30s</span>
+          </div>
+        </div>
+        <div class="q-filters">
+          <button class="q-filter active">All</button>
+          <button class="q-filter">Urgent</button>
+          <button class="q-filter">Awaiting parts</button>
+          <button class="q-filter">At depot</button>
+        </div>
+      </div>
+
+      <div class="q-table">
+        <div class="q-head-row">
+          <div>Status</div>
+          <div>Work order</div>
+          <div>Location</div>
+          <div>Technician</div>
+          <div>ETA</div>
+          <div></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot crit"></div>
+            <span class="q-status-time crit">2d 4h</span>
+          </div>
+          <div>
+            <div class="q-work-title">Water tank not refilling at BZA</div>
+            <div class="q-work-meta">WO-WTR-K8M2 · sensor: 30% by VSKP</div>
+            <div class="q-tag-row">
+              <span class="q-mini-tag divisional">Cross-divisional · BZA + SC</span>
+            </div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach S6</div>
+            <div class="q-loc-sub">17015 · Tank A</div>
+          </div>
+          <div>
+            <div class="q-assigned-pending">Awaiting BZA reply</div>
+          </div>
+          <div><span class="q-eta-pill danger">SLA breached</span></div>
+          <div style="text-align: right;"><button class="q-btn divisional">Escalate</button></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot warn"></div>
+            <span class="q-status-time warn">6h</span>
+          </div>
+          <div>
+            <div class="q-work-title">Flush mechanism replacement</div>
+            <div class="q-work-meta">WO-FLS-K9R5 · part: cistern valve</div>
+            <div class="q-tag-row">
+              <span class="q-mini-tag parts">Parts in transit · ETA 4h</span>
+            </div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach S4</div>
+            <div class="q-loc-sub">12723 · Toilet 2</div>
+          </div>
+          <div class="q-assigned">
+            <div class="q-assigned-avatar">RV</div>
+            <div>
+              <div class="q-assigned-name">Ravi V.</div>
+              <div class="q-assigned-role">Plumbing</div>
+            </div>
+          </div>
+          <div><span class="q-eta-pill warn">Today 8 PM</span></div>
+          <div style="text-align: right;"><button class="q-btn secondary">Track</button></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot depot"></div>
+            <span class="q-status-time depot">3h</span>
+          </div>
+          <div>
+            <div class="q-work-title">AC compressor failure</div>
+            <div class="q-work-meta">WO-AC-K9P3 · trip to depot</div>
+            <div class="q-tag-row">
+              <span class="q-mini-tag depot">At depot · Bay 3</span>
+            </div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach A1</div>
+            <div class="q-loc-sub">17006 · Under maintenance</div>
+          </div>
+          <div class="q-assigned">
+            <div class="q-assigned-avatar" style="background: var(--text-secondary);">SK</div>
+            <div>
+              <div class="q-assigned-name">Sandeep K.</div>
+              <div class="q-assigned-role">HVAC</div>
+            </div>
+          </div>
+          <div><span class="q-eta-pill depot">Tomorrow 10</span></div>
+          <div style="text-align: right;"><button class="q-btn secondary">Track</button></div>
+        </div>
+
+        <div class="q-body-row">
+          <div class="q-status">
+            <div class="q-status-dot warn"></div>
+            <span class="q-status-time warn">45m</span>
+          </div>
+          <div>
+            <div class="q-work-title">Fan motor not working</div>
+            <div class="q-work-meta">WO-FAN-L4N6 · via QR scan</div>
+          </div>
+          <div>
+            <div class="q-loc-name">Coach S5</div>
+            <div class="q-loc-sub">12723 · Berth 14</div>
+          </div>
+          <div class="q-assigned">
+            <div class="q-assigned-avatar">PR</div>
+            <div>
+              <div class="q-assigned-name">Prakash R.</div>
+              <div class="q-assigned-role">Electrical</div>
+            </div>
+          </div>
+          <div><span class="q-eta-pill warn">25m left</span></div>
+          <div style="text-align: right;"><button class="q-btn primary">Track</button></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTTOM -->
+    <div class="bottom-grid">
+
+      <div class="donut-card">
+        <div class="donut-head">
+          <div class="donut-title">Today's work mix</div>
+          <div class="donut-sub">24 completed · 8h in</div>
+        </div>
+        <div class="donut-body">
+          <div class="donut-wrap">
+            <svg width="100" height="100" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#0F4C53" stroke-width="18" stroke-dasharray="83.8 251.3" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#FBBF24" stroke-width="18" stroke-dasharray="73.3 251.3" stroke-dashoffset="-83.8" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#16A34A" stroke-width="18" stroke-dasharray="52.4 251.3" stroke-dashoffset="-157.1" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#A8A598" stroke-width="18" stroke-dasharray="41.9 251.3" stroke-dashoffset="-209.5" transform="rotate(-90 55 55)"/>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-center-num">24</div>
+              <div class="donut-center-label">Done</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="dl-row"><div class="dl-swatch" style="background: #0F4C53;"></div><div class="dl-label">Plumbing</div><div class="dl-val">8</div></div>
+            <div class="dl-row"><div class="dl-swatch" style="background: #FBBF24;"></div><div class="dl-label">Electrical</div><div class="dl-val">7</div></div>
+            <div class="dl-row"><div class="dl-swatch" style="background: #16A34A;"></div><div class="dl-label">HVAC</div><div class="dl-val">5</div></div>
+            <div class="dl-row"><div class="dl-swatch" style="background: #A8A598;"></div><div class="dl-label">Other</div><div class="dl-val">4</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-tiles">
+
+        <div class="kpi-tile">
+          <div class="kpi-tile-head">
+            <div class="kpi-tile-label">Avg repair time</div>
+            <div class="kpi-tile-icon teal">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7V12L15 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi-tile-val">3.2<span class="unit">h</span></div>
+          <div class="kpi-tile-delta good">↓ 24m faster</div>
+          <div class="kpi-tile-bar"><div class="kpi-tile-fill teal" style="width: 64%;"></div></div>
+          <div class="kpi-tile-foot">Target under 4h</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-tile-head">
+            <div class="kpi-tile-label">Awaiting parts</div>
+            <div class="kpi-tile-icon amber">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M9 6V4C9 3.5 9.5 3 10 3H14C14.5 3 15 3.5 15 4V6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi-tile-val">3</div>
+          <div class="kpi-tile-delta warn">2 over 24h</div>
+          <div class="kpi-tile-bar"><div class="kpi-tile-fill amber" style="width: 50%;"></div></div>
+          <div class="kpi-tile-foot">Parts pending</div>
+        </div>
+
+        <div class="kpi-tile">
+          <div class="kpi-tile-head">
+            <div class="kpi-tile-label">Escalated</div>
+            <div class="kpi-tile-icon red">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi-tile-val">1</div>
+          <div class="kpi-tile-delta bad">to divisional</div>
+          <div class="kpi-tile-bar"><div class="kpi-tile-fill red" style="width: 14%;"></div></div>
+          <div class="kpi-tile-foot">Water · cross-div</div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+  </div>
+</div>
+
+</body>
+</html>
